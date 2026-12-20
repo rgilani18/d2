@@ -77,16 +77,19 @@ EOF
         }
 
         stage('Deploy to Local Docker') {
-            steps {
-                echo "Deploying ${IMAGE_NAME}:${BUILD_NUMBER} to local Docker container..."
-                sh """
-                    docker rm -f "${CONTAINER_NAME}" 2>/dev/null || true
-                    docker run -d \
-                        --name "${CONTAINER_NAME}" \
-                        "${IMAGE_NAME}:${BUILD_NUMBER}"
-                """
-            }
-        }
+    steps {
+        echo "Deploying ${IMAGE_NAME}:${BUILD_NUMBER}..."
+        sh """
+            docker rm -f "${CONTAINER_NAME}" 2>/dev/null || true
+            docker run -d \
+                --restart unless-stopped \
+                --name "${CONTAINER_NAME}" \
+                -p 8081:8080 \
+                -e APP_MODE=server \
+                "${IMAGE_NAME}:${BUILD_NUMBER}"
+        """
+    }
+}
     }
 
     post {
